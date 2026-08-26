@@ -7,6 +7,7 @@ import type { Shape } from '../types';
 import { boxesIntersect, isPoly, normalizeBox, shapeBox } from '../lib/geometry';
 import { uid } from '../lib/id';
 import { loadImage } from '../lib/image';
+import { ROLE_COLORS } from '../lib/palette';
 import { stageRef } from '../lib/stageRef';
 import ShapeNode from './shapes/ShapeNode';
 import Legend from './shapes/Legend';
@@ -203,6 +204,9 @@ export default function MapCanvas() {
   const handleStageMouseDown = (e: KonvaEventObject<MouseEvent>) => {
     const stage = stageNodeRef.current;
     if (!stage) return;
+    // холст не забирает фокус сам — иначе Ctrl+Z уходил бы в поле, где до этого печатали
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active !== document.body && isTypingTarget(active)) active.blur();
     if (e.evt.button === 1 || spacePan || tool === 'hand') return;
     const pos = relPos();
     if (!pos) return;
@@ -267,6 +271,7 @@ export default function MapCanvas() {
         break;
       }
       case 'icon': {
+        const roleColor = style.iconRoleColor ? ROLE_COLORS[style.icon] : undefined;
         const shape: Shape = {
           ...base,
           type: 'icon',
@@ -275,6 +280,7 @@ export default function MapCanvas() {
           icon: style.icon,
           size: style.iconSize,
           label: '',
+          color: roleColor ?? base.color,
         };
         addShape(shape);
         setSelection([shape.id]);

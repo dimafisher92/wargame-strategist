@@ -114,8 +114,9 @@ export default function App() {
         setTool(HOTKEYS[code]);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // capture: перехватываем раньше, чем событие успеет заглушить кто-то другой
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [duplicateSelected, editingTextId, plan, redo, removeShapes, selectedIds, setSelection, setTool, undo]);
 
   /* После клика мышью по кнопке снимаем с неё фокус: иначе пробел и Enter

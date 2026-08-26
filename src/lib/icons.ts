@@ -23,11 +23,47 @@ export const ICONS: IconDef[] = [
     ],
   },
   {
-    key: 'dps',
-    label: 'ДД (ближний)',
+    key: 'spear',
+    label: 'Копье',
     group: 'Роли',
     parts: [
-      { d: 'M13.4 1.8 5 13.6h5.4L9.2 22.2 18.4 10h-5.3l.3-8.2Z' },
+      { d: 'M21.6 2.4 14.9 4.2l4.9 4.9 1.8-6.7Z' },
+      { d: 'M18.4 5.6 4.4 19.6', stroke: true, width: 2.2 },
+      { d: 'M12.6 7.6 16.4 11.4', stroke: true, width: 1.6 },
+    ],
+  },
+  {
+    key: 'mage',
+    label: 'Маг',
+    group: 'Роли',
+    parts: [
+      { d: 'M17.4 2.6a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6Z' },
+      { d: 'M15.2 9.6 4.6 20.2', stroke: true, width: 2.2 },
+      { d: 'M6.2 3.4v3.6M4.4 5.2h3.6', stroke: true, width: 1.6 },
+    ],
+  },
+  {
+    key: 'crossbow',
+    label: 'Арба',
+    group: 'Роли',
+    parts: [
+      { d: 'M6.4 4.2a9.6 9.6 0 0 1 0 15.6', stroke: true, width: 2.2 },
+      { d: 'M6.4 4.2v15.6', stroke: true, width: 1.4 },
+      { d: 'M6.4 12h11.2', stroke: true, width: 2.2 },
+      { d: 'M21.4 12 16 9.2v5.6L21.4 12Z' },
+    ],
+  },
+  {
+    key: 'gsdagger',
+    label: 'ГС\\даг',
+    group: 'Роли',
+    parts: [
+      { d: 'M4.2 20.2 16.4 8', stroke: true, width: 3 },
+      { d: 'M21.4 2.8 16 4.2l3.4 3.4 2-4.8Z' },
+      { d: 'M13.6 6.4 17.6 10.4', stroke: true, width: 1.5 },
+      { d: 'M19.8 20.2 10.4 10.8', stroke: true, width: 2 },
+      { d: 'M6.6 6.6 8 10.6l2.6-2.6-4-1.4Z' },
+      { d: 'M8.4 13.2 11.6 10', stroke: true, width: 1.4 },
     ],
   },
   {
@@ -36,23 +72,6 @@ export const ICONS: IconDef[] = [
     group: 'Роли',
     parts: [
       { d: 'M9.5 2.2h5v5.3h5.3v5H14.5v5.3h-5v-5.3H4.2v-5h5.3V2.2Z' },
-    ],
-  },
-  {
-    key: 'ranged',
-    label: 'Дальний ДД',
-    group: 'Роли',
-    parts: [
-      { d: 'M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6Zm0 2.4a6.4 6.4 0 1 0 0 12.8 6.4 6.4 0 0 0 0-12.8Z' },
-      { d: 'M12 8.6a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8Z' },
-    ],
-  },
-  {
-    key: 'support',
-    label: 'Саппорт',
-    group: 'Роли',
-    parts: [
-      { d: 'M12 2.2 14.7 9h7.1l-5.8 4.3 2.2 7-6.2-4.3-6.2 4.3 2.2-7L2.2 9h7.1L12 2.2Z' },
     ],
   },
   {
@@ -164,6 +183,17 @@ export const ICONS: IconDef[] = [
 export const ICON_MAP: Record<string, IconDef> = Object.fromEntries(
   ICONS.map((i) => [i.key, i]),
 );
+
+/** Ключи из ранних версий планов — чтобы старые маркеры не терялись. */
+const LEGACY_ICONS: Record<string, string> = {
+  dps: 'gsdagger',
+  ranged: 'crossbow',
+  support: 'mage',
+};
+
+Object.entries(LEGACY_ICONS).forEach(([from, to]) => {
+  ICON_MAP[from] = ICON_MAP[to];
+});
 
 export function iconLabel(key: string): string {
   return ICON_MAP[key]?.label ?? key;

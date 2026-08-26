@@ -1,7 +1,7 @@
 import { Circle, Group, Line, Rect, Text } from 'react-konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import type { Party, Role } from '../../types';
-import { ROLE_COLORS, ROLE_LABELS, contrastText } from '../../lib/palette';
+import { ROLE_COLORS, ROLE_LABELS, ROLE_ORDER, contrastText } from '../../lib/palette';
 
 interface Props {
   x: number;
@@ -18,9 +18,10 @@ const ROW = 30;
 const WIDTH = 250;
 
 export default function Legend({ x, y, parties, showRoles, showParties, scale, draggable, onDragEnd }: Props) {
-  const roles: Role[] = ['tank', 'dps', 'healer'];
   const usedRoles = new Set<Role>(parties.flatMap((p) => p.members.map((m) => m.role)));
-  const roleRows = showRoles ? Array.from(new Set([...roles, ...usedRoles])) : [];
+  // пока состав не заполнен, показываем весь список классов как расшифровку цветов
+  const roles = (usedRoles.size ? ROLE_ORDER.filter((r) => usedRoles.has(r)) : ROLE_ORDER) as readonly Role[];
+  const roleRows = showRoles ? [...roles] : [];
   const partyRows = showParties ? parties : [];
   const height = 18 + roleRows.length * ROW + (partyRows.length ? 12 + partyRows.length * ROW : 0) + 12;
 

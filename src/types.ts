@@ -1,4 +1,4 @@
-export type Role = 'tank' | 'dps' | 'healer' | 'ranged' | 'support';
+export type Role = 'tank' | 'spear' | 'mage' | 'crossbow' | 'gsdagger' | 'healer';
 
 export type ShapeType =
   | 'pen'
@@ -158,4 +158,6 @@ export interface DrawStyle {
   numberRadius: number;
   icon: string;
   tension: number;
+  /** Иконки классов красить в цвет класса из легенды. */
+  iconRoleColor: boolean;
 }

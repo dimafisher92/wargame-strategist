@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { DrawStyle, MapAsset, Party, PartyMember, Plan, Scene, Shape, Tool } from './types';
+import type { DrawStyle, MapAsset, Party, PartyMember, Plan, Role, Scene, Shape, Tool } from './types';
 import { createParty, createPlan, createScene, DEFAULT_STYLE } from './lib/defaults';
 import { uid } from './lib/id';
 import { deleteStoredMap, listStoredMaps, putStoredMap } from './lib/idb';
@@ -49,9 +49,22 @@ function initialPlan(): Plan {
   return fresh;
 }
 
+/** Роли из ранних версий — до перехода на классы Throne and Liberty. */
+const LEGACY_ROLES: Record<string, Role> = {
+  dps: 'gsdagger',
+  ranged: 'crossbow',
+  support: 'mage',
+};
+
 /** Мягкая миграция планов, сохранённых прошлыми версиями. */
 function migratePlan(plan: Plan): Plan {
   const scenes = plan.scenes?.length ? plan.scenes : [createScene('Шаг 1')];
+  (plan.parties ?? []).forEach((party) => {
+    party.members = (party.members ?? []).map((member) => ({
+      ...member,
+      role: LEGACY_ROLES[member.role as string] ?? member.role,
+    }));
+  });
   return {
     ...plan,
     scenes,
@@ -357,7 +370,7 @@ export const useStore = create<AppState>()((set, get) => {
     addMember: (partyId) =>
       mutate((plan) => {
         const party = plan.parties.find((p) => p.id === partyId);
-        if (party) party.members.push({ id: uid('member'), role: 'dps', name: '' });
+        if (party) party.members.push({ id: uid('member'), role: 'gsdagger', name: '' });
       }),
 
     updateMember: (partyId, memberId, patch) =>

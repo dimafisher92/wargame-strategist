@@ -14,27 +14,23 @@ export const PALETTE: { name: string; value: string }[] = [
 
 export const ROLE_COLORS: Record<string, string> = {
   tank: '#2f80ff',
-  dps: '#ff5fa2',
+  spear: '#ff9500',
+  mage: '#a855f7',
+  crossbow: '#ffd60a',
+  gsdagger: '#ff5fa2',
   healer: '#1fbf5a',
-  ranged: '#ffd60a',
-  support: '#a855f7',
 };
 
 export const ROLE_LABELS: Record<string, string> = {
   tank: 'Танк',
-  dps: 'ДД',
+  spear: 'Копье',
+  mage: 'Маг',
+  crossbow: 'Арба',
+  gsdagger: 'ГС\\даг',
   healer: 'Хил',
-  ranged: 'Дальний ДД',
-  support: 'Саппорт',
 };
 
-export const ROLE_ICONS: Record<string, string> = {
-  tank: 'tank',
-  dps: 'dps',
-  healer: 'healer',
-  ranged: 'ranged',
-  support: 'support',
-};
+export const ROLE_ORDER = ['tank', 'spear', 'mage', 'crossbow', 'gsdagger', 'healer'] as const;
 
 /** #rrggbb + alpha -> rgba() */
 export function withAlpha(hex: string, alpha: number): string {

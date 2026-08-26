@@ -4,7 +4,7 @@ import { PARTY_COLORS } from '../lib/defaults';
 import { ROLE_LABELS } from '../lib/palette';
 import { IconGlyph, ToolIcon } from './ui/Glyph';
 
-const ROLES: Role[] = ['tank', 'dps', 'ranged', 'healer', 'support'];
+const ROLES: Role[] = ['tank', 'spear', 'mage', 'crossbow', 'gsdagger', 'healer'];
 
 export default function PartiesPanel() {
   const parties = useStore((s) => s.plan.parties);
@@ -42,7 +42,7 @@ export default function PartiesPanel() {
             checked={legend.showRoles}
             onChange={(e) => setLegend({ showRoles: e.target.checked })}
           />
-          Роли (Танк / ДД / Хил)
+          Классы (Танк / Копье / Маг …)
         </label>
         <label className="check">
           <input

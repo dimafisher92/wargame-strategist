@@ -55,4 +55,5 @@ export const DEFAULT_STYLE: DrawStyle = {
   numberRadius: 26,
   icon: 'tank',
   tension: 0.4,
+  iconRoleColor: true,
 };

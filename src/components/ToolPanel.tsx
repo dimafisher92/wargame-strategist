@@ -205,6 +205,14 @@ export default function ToolPanel() {
             />
             <b>{style.iconSize}</b>
           </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={style.iconRoleColor}
+              onChange={(e) => setStyle({ iconRoleColor: e.target.checked })}
+            />
+            Цвет по классу
+          </label>
         </div>
       )}
 
