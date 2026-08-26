@@ -47,8 +47,8 @@ npm run lint     # проверка кода
 
 ## Публикация
 
-В репозитории есть workflow `.github/workflows/deploy.yml`: при пуше в `main` сайт
-собирается и публикуется на GitHub Pages. Один раз нужно включить Pages в настройках
+В репозитории есть workflow `.github/workflows/deploy.yml`: при пуше в основную ветку
+репозитория сайт собирается и публикуется на GitHub Pages. Один раз нужно включить Pages в настройках
 репозитория (*Settings → Pages → Source: GitHub Actions*).
 
 Для любого другого хостинга достаточно выложить содержимое `dist/` — это статика.
