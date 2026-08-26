@@ -14,21 +14,41 @@ import type { Tool } from './types';
 
 type Panel = 'props' | 'parties' | 'notes';
 
+/** Ключи — физические коды клавиш, чтобы горячие клавиши работали в любой раскладке. */
 const HOTKEYS: Record<string, Tool> = {
-  v: 'select',
-  h: 'hand',
-  p: 'pen',
-  a: 'arrow',
-  c: 'curve',
-  l: 'line',
-  r: 'rect',
-  e: 'ellipse',
-  g: 'polygon',
-  t: 'text',
-  n: 'number',
-  i: 'icon',
-  d: 'erase',
+  KeyV: 'select',
+  KeyH: 'hand',
+  KeyP: 'pen',
+  KeyA: 'arrow',
+  KeyC: 'curve',
+  KeyL: 'line',
+  KeyR: 'rect',
+  KeyE: 'ellipse',
+  KeyG: 'polygon',
+  KeyT: 'text',
+  KeyN: 'number',
+  KeyI: 'icon',
+  KeyD: 'erase',
 };
+
+/** Код клавиши с запасным вариантом для браузеров без KeyboardEvent.code. */
+function keyCode(e: KeyboardEvent): string {
+  if (e.code) return e.code;
+  return e.key.length === 1 ? `Key${e.key.toUpperCase()}` : e.key;
+}
+
+/** Поля ввода текста забирают клавиши себе, ползунки и чекбоксы — нет. */
+function isTextEntry(el: EventTarget | null): boolean {
+  const node = el as HTMLElement | null;
+  if (!node) return false;
+  if (node.isContentEditable) return true;
+  if (node.tagName === 'TEXTAREA') return true;
+  if (node.tagName === 'INPUT') {
+    const type = (node as HTMLInputElement).type;
+    return !['range', 'checkbox', 'radio', 'color', 'button', 'submit', 'reset', 'file'].includes(type);
+  }
+  return false;
+}
 
 export default function App() {
   const [panel, setPanel] = useState<Panel>('props');
@@ -56,25 +76,21 @@ export default function App() {
   /* Горячие клавиши */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const typing =
-        target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-      if (typing || editingTextId) return;
+      if (isTextEntry(e.target) || editingTextId) return;
 
-      const key = e.key.toLowerCase();
+      const code = keyCode(e);
       if (e.ctrlKey || e.metaKey) {
-        if (key === 'z') {
+        if (code === 'KeyZ') {
           e.preventDefault();
           if (e.shiftKey) redo();
           else undo();
-        } else if (key === 'y') {
+        } else if (code === 'KeyY') {
           e.preventDefault();
           redo();
-        } else if (key === 'd') {
+        } else if (code === 'KeyD') {
           e.preventDefault();
           duplicateSelected();
-        } else if (key === 'a') {
+        } else if (code === 'KeyA') {
           e.preventDefault();
           const scene = plan.scenes.find((s) => s.id === plan.activeSceneId);
           setSelection(scene ? scene.shapes.map((s) => s.id) : []);
@@ -82,21 +98,36 @@ export default function App() {
         return;
       }
 
-      if (key === 'delete' || key === 'backspace') {
+      if (e.key === 'Delete' || e.key === 'Backspace') {
         if (selectedIds.length) {
           e.preventDefault();
           removeShapes(selectedIds);
         }
         return;
       }
-      if (HOTKEYS[key]) {
+      if (e.key === 'Escape') {
+        if (selectedIds.length) setSelection([]);
+        return;
+      }
+      if (HOTKEYS[code]) {
         e.preventDefault();
-        setTool(HOTKEYS[key]);
+        setTool(HOTKEYS[code]);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [duplicateSelected, editingTextId, plan, redo, removeShapes, selectedIds, setSelection, setTool, undo]);
+
+  /* После клика мышью по кнопке снимаем с неё фокус: иначе пробел и Enter
+     повторно нажимают её вместо панорамы и завершения ломаной. */
+  useEffect(() => {
+    const onMouseUp = (e: MouseEvent) => {
+      const button = (e.target as HTMLElement | null)?.closest?.('button');
+      if (button instanceof HTMLElement) button.blur();
+    };
+    window.addEventListener('mouseup', onMouseUp);
+    return () => window.removeEventListener('mouseup', onMouseUp);
+  }, []);
 
   /* Вставка скриншота карты из буфера обмена */
   useEffect(() => {

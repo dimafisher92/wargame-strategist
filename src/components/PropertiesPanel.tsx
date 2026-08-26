@@ -46,7 +46,9 @@ export default function PropertiesPanel() {
           <li><b>Ctrl+Z / Ctrl+Y</b> отмена и повтор</li>
           <li><b>Ctrl+D</b> дублировать · <b>Delete</b> удалить</li>
           <li><b>Ctrl+V</b> вставить скриншот карты из буфера</li>
+          <li><b>Esc</b> снять выделение</li>
         </ul>
+        <p className="muted">Клавиши привязаны к физическим кнопкам — работают и в русской раскладке.</p>
       </div>
     );
   }

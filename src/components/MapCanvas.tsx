@@ -784,6 +784,11 @@ function isMeaningful(shape: Shape): boolean {
 function isTypingTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el) return false;
-  const tag = el.tagName?.toLowerCase();
-  return tag === 'input' || tag === 'textarea' || el.isContentEditable;
+  if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+  if (el.tagName === 'INPUT') {
+    // ползунки и чекбоксы текст не вводят — пробел должен работать как панорама
+    const type = (el as HTMLInputElement).type;
+    return !['range', 'checkbox', 'radio', 'color', 'button', 'submit', 'reset', 'file'].includes(type);
+  }
+  return false;
 }
