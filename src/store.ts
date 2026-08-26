@@ -9,6 +9,7 @@ const PLANS_KEY = 'ws:plans';
 const ACTIVE_KEY = 'ws:activePlan';
 const STYLE_KEY = 'ws:style';
 const HIDDEN_MAPS_KEY = 'ws:hiddenMaps';
+const MAP_NAMES_KEY = 'ws:mapNames';
 const HISTORY_LIMIT = 80;
 
 function readPlans(): Plan[] {
@@ -58,6 +59,24 @@ function writeHiddenMaps(ids: string[]) {
   }
 }
 
+function readMapNames(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(MAP_NAMES_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeMapNames(names: Record<string, string>) {
+  try {
+    localStorage.setItem(MAP_NAMES_KEY, JSON.stringify(names));
+  } catch {
+    /* приватный режим — просто не сохраняем */
+  }
+}
+
 function initialPlan(): Plan {
   const plans = readPlans();
   const activeId = localStorage.getItem(ACTIVE_KEY);
@@ -99,6 +118,8 @@ export interface AppState {
   maps: MapAsset[];
   /** Встроенные карты, скрытые пользователем из библиотеки. */
   hiddenMapIds: string[];
+  /** Переименованные встроенные карты: id -> своё название. */
+  mapNames: Record<string, string>;
   tool: Tool;
   style: DrawStyle;
   selectedIds: string[];
@@ -154,6 +175,7 @@ export interface AppState {
   refreshMaps: () => Promise<void>;
   addMapFromFile: (file: File | Blob, name: string) => Promise<MapAsset | null>;
   removeMap: (id: string) => Promise<void>;
+  renameMap: (id: string, name: string) => Promise<void>;
   hideMap: (id: string) => void;
   restoreMap: (id: string) => void;
   restoreAllMaps: () => void;
@@ -199,6 +221,7 @@ export const useStore = create<AppState>()((set, get) => {
     planList: planListFrom(startPlans.length ? startPlans : [start]),
     maps: [],
     hiddenMapIds: readHiddenMaps(),
+    mapNames: readMapNames(),
     tool: 'select',
     style: readStyle(),
     selectedIds: [],
@@ -486,7 +509,12 @@ export const useStore = create<AppState>()((set, get) => {
     refreshMaps: async () => {
       const stored = await listStoredMaps();
       const builtin = await loadBuiltinMaps();
-      set({ maps: [...builtin, ...stored] });
+      const names = get().mapNames;
+      set({
+        maps: [...builtin, ...stored].map((map) =>
+          names[map.id] ? { ...map, name: names[map.id] } : map,
+        ),
+      });
     },
 
     addMapFromFile: async (file, name) => {
@@ -512,6 +540,12 @@ export const useStore = create<AppState>()((set, get) => {
 
     removeMap: async (id) => {
       await deleteStoredMap(id);
+      const names = { ...get().mapNames };
+      if (names[id]) {
+        delete names[id];
+        writeMapNames(names);
+        set({ mapNames: names });
+      }
       // подчищаем ссылки во всех планах, иначе шаг остался бы с пустым холстом
       const plans = readPlans().map((p) => ({
         ...p,
@@ -528,6 +562,29 @@ export const useStore = create<AppState>()((set, get) => {
         });
       }
       set({ planList: planListFrom(plans) });
+      await get().refreshMaps();
+    },
+
+    renameMap: async (id, name) => {
+      const clean = name.trim();
+      const map = get().maps.find((m) => m.id === id);
+      if (!map) return;
+
+      if (map.builtin) {
+        // встроенные карты лежат в репозитории — своё название держим отдельно
+        const names = { ...get().mapNames };
+        if (clean) names[id] = clean;
+        else delete names[id];
+        writeMapNames(names);
+        set({ mapNames: names });
+      } else {
+        if (!clean) return;
+        const names = { ...get().mapNames };
+        delete names[id];
+        writeMapNames(names);
+        set({ mapNames: names });
+        await putStoredMap({ ...map, name: clean });
+      }
       await get().refreshMaps();
     },
 

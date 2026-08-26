@@ -12,6 +12,7 @@ export default function MapLibrary({ onClose }: Props) {
   const setSceneMap = useStore((s) => s.setSceneMap);
   const addMapFromFile = useStore((s) => s.addMapFromFile);
   const removeMap = useStore((s) => s.removeMap);
+  const renameMap = useStore((s) => s.renameMap);
   const hiddenMapIds = useStore((s) => s.hiddenMapIds);
   const hideMap = useStore((s) => s.hideMap);
   const restoreMap = useStore((s) => s.restoreMap);
@@ -21,10 +22,25 @@ export default function MapLibrary({ onClose }: Props) {
   const [dragOver, setDragOver] = useState(false);
   const [applyAll, setApplyAll] = useState(false);
   const [showHidden, setShowHidden] = useState(false);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState('');
 
   const scene = plan.scenes.find((s) => s.id === plan.activeSceneId) ?? plan.scenes[0];
   const hidden = new Set(hiddenMapIds);
   const visibleMaps = showHidden ? maps.filter((m) => hidden.has(m.id)) : maps.filter((m) => !hidden.has(m.id));
+
+  const startRename = (id: string, name: string) => {
+    setRenamingId(id);
+    setDraftName(name);
+  };
+
+  const commitRename = async () => {
+    if (!renamingId) return;
+    const id = renamingId;
+    const name = draftName;
+    setRenamingId(null);
+    await renameMap(id, name);
+  };
 
   /** Встроенные карты лежат в репозитории — их скрываем, загруженные удаляем совсем. */
   const removeOrHide = async (map: (typeof maps)[number]) => {
@@ -127,7 +143,37 @@ export default function MapLibrary({ onClose }: Props) {
               <img src={map.src} alt={map.name} loading="lazy" />
             </button>
             <div className="map-meta">
-              <span title={map.name}>{map.name}</span>
+              {renamingId === map.id ? (
+                <input
+                  className="map-rename"
+                  autoFocus
+                  value={draftName}
+                  placeholder={map.builtin ? 'пусто — вернуть исходное' : 'название карты'}
+                  onChange={(e) => setDraftName(e.target.value)}
+                  onBlur={commitRename}
+                  onKeyDown={(e) => {
+                    // Esc отменяет переименование, а не закрывает всё окно карт
+                    e.stopPropagation();
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      (e.target as HTMLInputElement).blur();
+                    }
+                    if (e.key === 'Escape') {
+                      e.preventDefault();
+                      setRenamingId(null);
+                    }
+                  }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="map-name"
+                  title={`${map.name} — нажмите, чтобы переименовать`}
+                  onClick={() => startRename(map.id, map.name)}
+                >
+                  {map.name}
+                </button>
+              )}
               <small>{map.width}×{map.height}</small>
             </div>
             {showHidden ? (

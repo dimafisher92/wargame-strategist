@@ -759,16 +759,41 @@ input[type='checkbox'] {
 
 .map-meta {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 7px 9px;
   font-size: 12.5px;
 }
 
-.map-meta span {
+.map-meta span,
+.map-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.map-name {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  text-align: left;
+  padding: 2px 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.map-name:hover {
+  border-color: var(--line);
+  background: var(--bg-3);
+}
+
+.map-rename {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 5px;
+  font-size: 12.5px;
 }
 
 .map-meta small {
