@@ -8,7 +8,9 @@ import {
   renderExport,
   safeFileName,
   type ExportOptions,
+  type PartyLine,
 } from '../lib/export';
+import { ROLE_LABELS } from '../lib/palette';
 
 interface Props {
   onClose: () => void;
@@ -24,6 +26,7 @@ export default function ExportDialog({ onClose }: Props) {
   const [scale, setScale] = useState(1);
   const [showTitle, setShowTitle] = useState(true);
   const [showNote, setShowNote] = useState(true);
+  const [showParties, setShowParties] = useState(true);
   const [includeDescription, setIncludeDescription] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -31,6 +34,16 @@ export default function ExportDialog({ onClose }: Props) {
 
   const noteFor = (sceneNote: string) =>
     [includeDescription ? plan.description.trim() : '', sceneNote.trim()].filter(Boolean).join('\n');
+
+  const partyLines: PartyLine[] = plan.parties.map((party) => ({
+    number: party.number,
+    name: party.name,
+    color: party.color,
+    composition: party.members.map((m) => ROLE_LABELS[m.role] ?? m.role).join(' · '),
+    note: party.note,
+  }));
+
+  const hasPartyNotes = partyLines.some((p) => p.note.trim() || p.composition);
 
   const optionsFor = (target = scene, exportScale = scale): ExportOptions => ({
     format,
@@ -40,6 +53,8 @@ export default function ExportDialog({ onClose }: Props) {
     note: noteFor(target.note),
     showTitle,
     showNote,
+    showParties,
+    parties: partyLines,
   });
 
   useEffect(() => {
@@ -61,7 +76,7 @@ export default function ExportDialog({ onClose }: Props) {
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showTitle, showNote, includeDescription, plan, scene.id]);
+  }, [showTitle, showNote, showParties, includeDescription, plan, scene.id]);
 
   const handleDownload = async () => {
     setBusy(true);
@@ -171,6 +186,24 @@ export default function ExportDialog({ onClose }: Props) {
             />
             Добавить общее описание оргейма
           </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={showParties}
+              disabled={!hasPartyNotes}
+              onChange={(e) => setShowParties(e.target.checked)}
+            />
+            Задачи пати списком
+          </label>
+          {!hasPartyNotes && (
+            <p className="muted">
+              Задачи пати пока не заполнены — впишите их на вкладке «Пати», и они появятся под картой.
+            </p>
+          )}
+          <p className="muted">
+            Список задач кладётся под карту в две колонки и сам ужимается, если пати много, —
+            карта в кадре не уменьшается.
+          </p>
           <p className="muted">
             Анимация стрелок в картинку не переносится — экспортируется текущий кадр с пунктиром.
           </p>
