@@ -784,6 +784,10 @@ input[type='checkbox'] {
   color: var(--danger);
 }
 
+.map-del.restore {
+  color: var(--accent);
+}
+
 .export-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr);

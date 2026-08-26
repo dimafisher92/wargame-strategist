@@ -8,6 +8,7 @@ import { normalizeMapImage } from './lib/image';
 const PLANS_KEY = 'ws:plans';
 const ACTIVE_KEY = 'ws:activePlan';
 const STYLE_KEY = 'ws:style';
+const HIDDEN_MAPS_KEY = 'ws:hiddenMaps';
 const HISTORY_LIMIT = 80;
 
 function readPlans(): Plan[] {
@@ -36,6 +37,24 @@ function readStyle(): DrawStyle {
     return { ...DEFAULT_STYLE, ...(JSON.parse(raw) as Partial<DrawStyle>) };
   } catch {
     return { ...DEFAULT_STYLE };
+  }
+}
+
+function readHiddenMaps(): string[] {
+  try {
+    const raw = localStorage.getItem(HIDDEN_MAPS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as string[]) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeHiddenMaps(ids: string[]) {
+  try {
+    localStorage.setItem(HIDDEN_MAPS_KEY, JSON.stringify(ids));
+  } catch {
+    /* приватный режим — просто не сохраняем */
   }
 }
 
@@ -78,6 +97,8 @@ export interface AppState {
   plan: Plan;
   planList: { id: string; name: string; updatedAt: number }[];
   maps: MapAsset[];
+  /** Встроенные карты, скрытые пользователем из библиотеки. */
+  hiddenMapIds: string[];
   tool: Tool;
   style: DrawStyle;
   selectedIds: string[];
@@ -133,6 +154,9 @@ export interface AppState {
   refreshMaps: () => Promise<void>;
   addMapFromFile: (file: File | Blob, name: string) => Promise<MapAsset | null>;
   removeMap: (id: string) => Promise<void>;
+  hideMap: (id: string) => void;
+  restoreMap: (id: string) => void;
+  restoreAllMaps: () => void;
 }
 
 function planListFrom(plans: Plan[]) {
@@ -174,6 +198,7 @@ export const useStore = create<AppState>()((set, get) => {
     plan: start,
     planList: planListFrom(startPlans.length ? startPlans : [start]),
     maps: [],
+    hiddenMapIds: readHiddenMaps(),
     tool: 'select',
     style: readStyle(),
     selectedIds: [],
@@ -487,7 +512,40 @@ export const useStore = create<AppState>()((set, get) => {
 
     removeMap: async (id) => {
       await deleteStoredMap(id);
+      // подчищаем ссылки во всех планах, иначе шаг остался бы с пустым холстом
+      const plans = readPlans().map((p) => ({
+        ...p,
+        scenes: p.scenes?.map((scene) => (scene.mapId === id ? { ...scene, mapId: null } : scene)) ?? [],
+      }));
+      writePlans(plans);
+      const current = get().plan;
+      if (current.scenes.some((scene) => scene.mapId === id)) {
+        set({
+          plan: {
+            ...current,
+            scenes: current.scenes.map((scene) => (scene.mapId === id ? { ...scene, mapId: null } : scene)),
+          },
+        });
+      }
+      set({ planList: planListFrom(plans) });
       await get().refreshMaps();
+    },
+
+    hideMap: (id) => {
+      const ids = Array.from(new Set([...get().hiddenMapIds, id]));
+      writeHiddenMaps(ids);
+      set({ hiddenMapIds: ids });
+    },
+
+    restoreMap: (id) => {
+      const ids = get().hiddenMapIds.filter((x) => x !== id);
+      writeHiddenMaps(ids);
+      set({ hiddenMapIds: ids });
+    },
+
+    restoreAllMaps: () => {
+      writeHiddenMaps([]);
+      set({ hiddenMapIds: [] });
     },
   };
 });

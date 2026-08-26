@@ -12,12 +12,31 @@ export default function MapLibrary({ onClose }: Props) {
   const setSceneMap = useStore((s) => s.setSceneMap);
   const addMapFromFile = useStore((s) => s.addMapFromFile);
   const removeMap = useStore((s) => s.removeMap);
+  const hiddenMapIds = useStore((s) => s.hiddenMapIds);
+  const hideMap = useStore((s) => s.hideMap);
+  const restoreMap = useStore((s) => s.restoreMap);
+  const restoreAllMaps = useStore((s) => s.restoreAllMaps);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [applyAll, setApplyAll] = useState(false);
+  const [showHidden, setShowHidden] = useState(false);
 
   const scene = plan.scenes.find((s) => s.id === plan.activeSceneId) ?? plan.scenes[0];
+  const hidden = new Set(hiddenMapIds);
+  const visibleMaps = showHidden ? maps.filter((m) => hidden.has(m.id)) : maps.filter((m) => !hidden.has(m.id));
+
+  /** Встроенные карты лежат в репозитории — их скрываем, загруженные удаляем совсем. */
+  const removeOrHide = async (map: (typeof maps)[number]) => {
+    if (map.builtin) {
+      if (!confirm(`Убрать карту «${map.name}» из списка? Её можно вернуть кнопкой «Скрытые».`)) return;
+      hideMap(map.id);
+      if (scene.mapId === map.id) setSceneMap(scene.id, null);
+      return;
+    }
+    if (!confirm(`Удалить карту «${map.name}»? Она пропадёт из всех планов.`)) return;
+    await removeMap(map.id);
+  };
 
   const apply = (mapId: string | null) => {
     if (applyAll) plan.scenes.forEach((s) => setSceneMap(s.id, mapId));
@@ -48,6 +67,16 @@ export default function MapLibrary({ onClose }: Props) {
             Применять ко всем шагам плана
           </label>
           <div className="row-btns">
+            {hiddenMapIds.length > 0 && (
+              <button type="button" onClick={() => setShowHidden((v) => !v)}>
+                {showHidden ? 'К библиотеке' : `Скрытые (${hiddenMapIds.length})`}
+              </button>
+            )}
+            {showHidden && hiddenMapIds.length > 0 && (
+              <button type="button" onClick={() => { restoreAllMaps(); setShowHidden(false); }}>
+                Вернуть все
+              </button>
+            )}
             <button type="button" onClick={() => apply(null)}>Без карты</button>
             <button type="button" className="primary" onClick={() => fileRef.current?.click()} disabled={busy}>
               {busy ? 'Загрузка…' : 'Загрузить картинку'}
@@ -64,6 +93,12 @@ export default function MapLibrary({ onClose }: Props) {
         hidden
         onChange={(e) => e.target.files && upload(e.target.files)}
       />
+
+      {showHidden && (
+        <p className="muted">
+          Скрытые карты. Нажмите на карту или «↩», чтобы вернуть её в библиотеку.
+        </p>
+      )}
 
       <div
         className={`dropzone ${dragOver ? 'over' : ''}`}
@@ -82,30 +117,40 @@ export default function MapLibrary({ onClose }: Props) {
       </div>
 
       <div className="map-grid">
-        {maps.map((map) => (
+        {visibleMaps.map((map) => (
           <div key={map.id} className={`map-card ${scene.mapId === map.id ? 'active' : ''}`}>
-            <button type="button" className="map-thumb" onClick={() => apply(map.id)}>
+            <button
+              type="button"
+              className="map-thumb"
+              onClick={() => (showHidden ? restoreMap(map.id) : apply(map.id))}
+            >
               <img src={map.src} alt={map.name} loading="lazy" />
             </button>
             <div className="map-meta">
               <span title={map.name}>{map.name}</span>
               <small>{map.width}×{map.height}</small>
             </div>
-            {!map.builtin && (
+            {showHidden ? (
+              <button type="button" className="map-del restore" title="Вернуть в библиотеку" onClick={() => restoreMap(map.id)}>
+                ↩
+              </button>
+            ) : (
               <button
                 type="button"
                 className="map-del"
-                title="Удалить карту"
-                onClick={() => {
-                  if (confirm(`Удалить карту «${map.name}» из библиотеки?`)) removeMap(map.id);
-                }}
+                title={map.builtin ? 'Убрать из списка' : 'Удалить карту'}
+                onClick={() => removeOrHide(map)}
               >
                 ✕
               </button>
             )}
           </div>
         ))}
-        {!maps.length && <p className="muted">Библиотека пуста — загрузите первый скриншот карты.</p>}
+        {!visibleMaps.length && (
+          <p className="muted">
+            {showHidden ? 'Скрытых карт нет.' : 'Библиотека пуста — загрузите первый скриншот карты.'}
+          </p>
+        )}
       </div>
     </Modal>
   );
