@@ -1,0 +1,4 @@
+[
+  { "id": "builtin-siege-yard", "name": "Крепостной двор (пример)", "file": "siege-yard.svg", "width": 1600, "height": 900 },
+  { "id": "builtin-open-field", "name": "Открытое поле (пример)", "file": "open-field.svg", "width": 1600, "height": 900 }
+]
