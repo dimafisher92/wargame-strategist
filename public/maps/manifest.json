@@ -1,4 +1,93 @@
 [
-  { "id": "builtin-siege-yard", "name": "Крепостной двор (пример)", "file": "siege-yard.svg", "width": 1600, "height": 900 },
-  { "id": "builtin-open-field", "name": "Открытое поле (пример)", "file": "open-field.svg", "width": 1600, "height": 900 }
+  {
+    "id": "builtin-ahzreil",
+    "name": "Ахзрейл",
+    "file": "ahzreil.jpg",
+    "width": 1280,
+    "height": 690
+  },
+  {
+    "id": "builtin-chernobog",
+    "name": "Чернобог",
+    "file": "chernobog.jpg",
+    "width": 1280,
+    "height": 712
+  },
+  {
+    "id": "builtin-chernobog2",
+    "name": "Чернобог 2",
+    "file": "chernobog2.jpg",
+    "width": 1280,
+    "height": 708
+  },
+  {
+    "id": "builtin-chernobog3",
+    "name": "Чернобог 3",
+    "file": "chernobog3.jpg",
+    "width": 895,
+    "height": 723
+  },
+  {
+    "id": "builtin-grandaelon1",
+    "name": "Грандаэлон",
+    "file": "grandaelon1.jpg",
+    "width": 1280,
+    "height": 722
+  },
+  {
+    "id": "builtin-grandaelon2",
+    "name": "Грандаэлон 2",
+    "file": "grandaelon2.jpg",
+    "width": 819,
+    "height": 536
+  },
+  {
+    "id": "builtin-grandaelon3",
+    "name": "Грандаэлон 3",
+    "file": "grandaelon3.jpg",
+    "width": 1006,
+    "height": 484
+  },
+  {
+    "id": "builtin-kowazan1",
+    "name": "Ковазан",
+    "file": "kowazan1.jpg",
+    "width": 1280,
+    "height": 723
+  },
+  {
+    "id": "builtin-kowazan2",
+    "name": "Ковазан 2",
+    "file": "kowazan2.jpg",
+    "width": 1280,
+    "height": 872
+  },
+  {
+    "id": "builtin-morokai",
+    "name": "Морокай",
+    "file": "morokai.jpg",
+    "width": 1280,
+    "height": 689
+  },
+  {
+    "id": "builtin-talus",
+    "name": "Талус",
+    "file": "talus.jpg",
+    "width": 1280,
+    "height": 529
+  },
+  {
+    "id": "builtin-siege-yard",
+    "name": "Крепостной двор (схема)",
+    "file": "siege-yard.svg",
+    "width": 1600,
+    "height": 900
+  },
+  {
+    "id": "builtin-open-field",
+    "name": "Открытое поле (схема)",
+    "file": "open-field.svg",
+    "width": 1600,
+    "height": 900
+  }
 ]
