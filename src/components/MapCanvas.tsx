@@ -9,6 +9,7 @@ import { uid } from '../lib/id';
 import { loadImage } from '../lib/image';
 import { ROLE_COLORS } from '../lib/palette';
 import { stageRef } from '../lib/stageRef';
+import { TEXT_FONT, TEXT_LINE_HEIGHT, measureLabel, onFontsReady } from '../lib/measureText';
 import ShapeNode from './shapes/ShapeNode';
 import Legend from './shapes/Legend';
 
@@ -62,6 +63,8 @@ export default function MapCanvas() {
   const [marquee, setMarquee] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
   const [spacePan, setSpacePan] = useState(false);
   const [pendingText, setPendingText] = useState<Point | null>(null);
+  const [editorValue, setEditorValue] = useState('');
+  const [, setFontTick] = useState(0);
   const textMountedAt = useRef(0);
 
   const board = useMemo(
@@ -139,6 +142,9 @@ export default function MapCanvas() {
       anim.stop();
     };
   }, [scene.id]);
+
+  /* ---------- веб-шрифт грузится позже первой отрисовки ---------- */
+  useEffect(() => onFontsReady(() => setFontTick((t) => t + 1)), []);
 
   /* ---------- регистрация сцены для экспорта ---------- */
   useEffect(() => {
@@ -520,6 +526,13 @@ export default function MapCanvas() {
   const selectedShape = selectedIds.length === 1 ? scene.shapes.find((s) => s.id === selectedIds[0]) : undefined;
   const editingShape = editingTextId ? scene.shapes.find((s) => s.id === editingTextId) : undefined;
 
+  useEffect(() => {
+    const shape = editingTextId ? scene.shapes.find((s) => s.id === editingTextId) : undefined;
+    setEditorValue(shape?.type === 'text' ? shape.text : '');
+    // значение подхватываем только при смене редактируемой фигуры
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingTextId]);
+
   const registerNode = useCallback((id: string, node: Konva.Node | null) => {
     if (node) nodeRefs.current.set(id, node);
     else nodeRefs.current.delete(id);
@@ -699,44 +712,61 @@ export default function MapCanvas() {
         </Layer>
       </Stage>
 
-      {editingShape && editingShape.type === 'text' && (
-        <textarea
-          className="text-editor"
-          autoFocus
-          ref={(node) => {
-            if (node) {
-              textMountedAt.current = Date.now();
-              requestAnimationFrame(() => node.focus());
-            }
-          }}
-          defaultValue={editingShape.text}
-          style={{
-            left: editingShape.x * view.scale + view.x,
-            top: editingShape.y * view.scale + view.y,
-            fontSize: editingShape.fontSize * view.scale,
-            color: editingShape.color,
-          }}
-          onBlur={(e) => {
-            // Konva забирает фокус на себя сразу после клика — не даём закрыть редактор
-            if (Date.now() - textMountedAt.current < 300) {
-              const node = e.target;
-              requestAnimationFrame(() => node.focus());
-              return;
-            }
-            const value = e.target.value.trim();
-            if (!value) removeShapes([editingShape.id]);
-            else updateShape(editingShape.id, { text: value } as Partial<Shape>);
-            setEditingText(null);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)) {
-              e.preventDefault();
-              (e.target as HTMLTextAreaElement).blur();
-            }
-            e.stopPropagation();
-          }}
-        />
-      )}
+      {editingShape && editingShape.type === 'text' && (() => {
+        // поле ввода повторяет размер будущей подписи, а не размер textarea по умолчанию
+        const metrics = measureLabel(editorValue || 'Текст', editingShape.fontSize);
+        const padX = editingShape.fontSize * 0.32;
+        const padY = editingShape.fontSize * 0.22;
+        const left = (editingShape.x - padX) * view.scale + view.x;
+        const top = (editingShape.y - padY) * view.scale + view.y;
+        return (
+          <textarea
+            className="text-editor"
+            autoFocus
+            spellCheck={false}
+            ref={(node) => {
+              if (node) {
+                textMountedAt.current = Date.now();
+                requestAnimationFrame(() => node.focus());
+              }
+            }}
+            value={editorValue}
+            onChange={(e) => setEditorValue(e.target.value)}
+            style={{
+              left,
+              top,
+              width: (metrics.width + padX * 2) * view.scale + 4,
+              height: (metrics.height + padY * 2) * view.scale + 4,
+              maxWidth: Math.max(80, size.width - left - 12),
+              maxHeight: Math.max(40, size.height - top - 12),
+              padding: `${padY * view.scale}px ${padX * view.scale}px`,
+              fontSize: editingShape.fontSize * view.scale,
+              lineHeight: TEXT_LINE_HEIGHT,
+              fontFamily: TEXT_FONT,
+              color: editingShape.color,
+            }}
+            onBlur={(e) => {
+              // Konva забирает фокус на себя сразу после клика — не даём закрыть редактор
+              if (Date.now() - textMountedAt.current < 300) {
+                const node = e.target;
+                requestAnimationFrame(() => node.focus());
+                return;
+              }
+              const value = editorValue.trim();
+              if (!value) removeShapes([editingShape.id]);
+              else updateShape(editingShape.id, { text: value } as Partial<Shape>);
+              setEditingText(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)) {
+                e.preventDefault();
+                (e.target as HTMLTextAreaElement).blur();
+              }
+              e.stopPropagation();
+            }}
+          />
+        );
+      })()}
 
       {!map && (
         <div className="canvas-empty">

@@ -4,6 +4,7 @@ import type { KonvaEventObject } from 'konva/lib/Node';
 import type { Party, Shape } from '../../types';
 import { ICON_MAP } from '../../lib/icons';
 import { contrastText, withAlpha } from '../../lib/palette';
+import { TEXT_FONT, TEXT_LINE_HEIGHT, measureLabel } from '../../lib/measureText';
 
 interface Props {
   shape: Shape;
@@ -135,24 +136,29 @@ export default function ShapeNode({
         />
       );
 
-    case 'text':
+    case 'text': {
+      const label = shape.text || 'Текст';
+      const metrics = measureLabel(label, shape.fontSize);
+      const padX = shape.fontSize * 0.32;
+      const padY = shape.fontSize * 0.22;
       return (
         <Group {...common}>
           {shape.background && (
             <Rect
-              x={-8}
-              y={-6}
-              width={Math.max(24, shape.text.length * shape.fontSize * 0.56) + 16}
-              height={shape.fontSize * 1.3 + 12}
+              x={-padX}
+              y={-padY}
+              width={metrics.width + padX * 2}
+              height={metrics.height + padY * 2}
               fill="rgba(8,10,14,0.66)"
-              cornerRadius={8}
+              cornerRadius={shape.fontSize * 0.24}
             />
           )}
           <Text
-            text={shape.text || 'Текст'}
+            text={label}
             fontSize={shape.fontSize}
+            lineHeight={TEXT_LINE_HEIGHT}
             fontStyle="bold"
-            fontFamily="Inter, Segoe UI, Roboto, sans-serif"
+            fontFamily={TEXT_FONT}
             fill={shape.color}
             shadowColor="#000000"
             shadowBlur={6}
@@ -160,6 +166,7 @@ export default function ShapeNode({
           />
         </Group>
       );
+    }
 
     case 'number': {
       const party = parties.find((p) => p.id === shape.partyId);

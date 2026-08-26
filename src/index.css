@@ -421,14 +421,14 @@ input[type='checkbox'] {
 
 .text-editor {
   position: absolute;
-  min-width: 160px;
-  min-height: 44px;
-  background: rgba(8, 10, 14, 0.9);
+  box-sizing: border-box;
+  background: rgba(8, 10, 14, 0.86);
   border: 1px solid var(--accent);
   border-radius: 8px;
   font-weight: 700;
-  line-height: 1.2;
-  resize: both;
+  white-space: pre;
+  overflow: hidden;
+  resize: none;
   z-index: 5;
 }
 
