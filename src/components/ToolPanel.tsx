@@ -29,6 +29,8 @@ export default function ToolPanel() {
   const activePartyId = useStore((s) => s.activePartyId);
   const setActivePartyId = useStore((s) => s.setActivePartyId);
   const selectedIds = useStore((s) => s.selectedIds);
+  const playAnimation = useStore((s) => s.playAnimation);
+  const setPlayAnimation = useStore((s) => s.setPlayAnimation);
   const updateSelected = useStore((s) => s.updateSelected);
 
   /** Стиль применяем и к выбранным фигурам — так удобнее править готовый план. */
@@ -138,6 +140,14 @@ export default function ToolPanel() {
             Анимация
           </label>
         </div>
+        <label className="check" title="Не влияет на экспорт: выключите, если ноутбук греется">
+          <input
+            type="checkbox"
+            checked={playAnimation}
+            onChange={(e) => setPlayAnimation(e.target.checked)}
+          />
+          Проигрывать анимацию
+        </label>
       </div>
 
       {tool === 'number' && (

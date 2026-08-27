@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Arrow, Circle, Ellipse, Group, Line, Path, Rect, Text } from 'react-konva';
 import type Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
@@ -26,7 +27,7 @@ function dashFor(shape: Shape): number[] | undefined {
   return [w * 2.2, w * 1.8];
 }
 
-export default function ShapeNode({
+function ShapeNode({
   shape,
   parties,
   draggable,
@@ -57,6 +58,7 @@ export default function ShapeNode({
     opacity: shape.opacity,
     draggable,
     listening,
+    perfectDrawEnabled: false,
     onMouseDown: onSelect,
     onDragStart,
     onDragMove,
@@ -77,6 +79,7 @@ export default function ShapeNode({
     shadowBlur: 6,
     shadowOpacity: 0.45,
     shadowForStrokeEnabled: true,
+    perfectDrawEnabled: false,
     hitStrokeWidth: Math.max(20, shape.strokeWidth * 2),
   };
 
@@ -266,3 +269,7 @@ export default function ShapeNode({
       return null;
   }
 }
+
+/** Фигуры перерисовываются только при своих изменениях — иначе каждый кадр
+ * рисования пересобирал бы всю сцену. */
+export default memo(ShapeNode);

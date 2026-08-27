@@ -10,6 +10,7 @@ const ACTIVE_KEY = 'ws:activePlan';
 const STYLE_KEY = 'ws:style';
 const HIDDEN_MAPS_KEY = 'ws:hiddenMaps';
 const MAP_NAMES_KEY = 'ws:mapNames';
+const PLAY_ANIMATION_KEY = 'ws:playAnimation';
 const HISTORY_LIMIT = 80;
 
 function readPlans(): Plan[] {
@@ -120,6 +121,8 @@ export interface AppState {
   hiddenMapIds: string[];
   /** Переименованные встроенные карты: id -> своё название. */
   mapNames: Record<string, string>;
+  /** Проигрывать бегущий пунктир на холсте (на экспорт не влияет). */
+  playAnimation: boolean;
   tool: Tool;
   style: DrawStyle;
   selectedIds: string[];
@@ -134,6 +137,7 @@ export interface AppState {
   toggleSelection: (id: string) => void;
   setEditingText: (id: string | null) => void;
   setActivePartyId: (id: string | null) => void;
+  setPlayAnimation: (value: boolean) => void;
 
   activeScene: () => Scene;
   addShape: (shape: Shape) => void;
@@ -222,6 +226,7 @@ export const useStore = create<AppState>()((set, get) => {
     maps: [],
     hiddenMapIds: readHiddenMaps(),
     mapNames: readMapNames(),
+    playAnimation: localStorage.getItem(PLAY_ANIMATION_KEY) !== '0',
     tool: 'select',
     style: readStyle(),
     selectedIds: [],
@@ -247,6 +252,14 @@ export const useStore = create<AppState>()((set, get) => {
     },
     setEditingText: (id) => set({ editingTextId: id }),
     setActivePartyId: (id) => set({ activePartyId: id }),
+    setPlayAnimation: (value) => {
+      try {
+        localStorage.setItem(PLAY_ANIMATION_KEY, value ? '1' : '0');
+      } catch {
+        /* приватный режим — просто не сохраняем */
+      }
+      set({ playAnimation: value });
+    },
 
     activeScene: () => withScene(get().plan),
 
